@@ -1,9 +1,9 @@
 {
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "source": "apps_script",
   "slots_total": 198,
-  "slots_past": 194,
-  "slots_upcoming": 4,
+  "slots_past": 198,
+  "slots_upcoming": 0,
   "participants_active": 17,
   "streams_per_week": 13,
   "trainers": [
@@ -13,10 +13,10 @@
     "Гульназ"
   ],
   "limbic_unload_30d": {
-    "hours": 59,
-    "minutes": 46,
-    "sr_count": 262,
-    "window": "2026-10-31/2026-11-29",
+    "hours": 58,
+    "minutes": 50,
+    "sr_count": 257,
+    "window": "2026-11-01/2026-11-30",
     "includes_trainers": true
   },
   "heat": [
