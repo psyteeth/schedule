@@ -167,6 +167,8 @@ a.logo{text-decoration:none}
   .mob .tile .n{font-size:34px}
   .mob .tile .n small{font-size:13px}
   .mob .tile .l{font-size:13px;font-weight:700;color:var(--t1);line-height:1.25}
+  .mob .top>p{min-width:0}
+  @media (max-width:340px){.mob .tile{grid-template-columns:46px 1fr;padding:5px 10px;column-gap:8px}.mob .tile .n{font-size:28px}.mob .tile .l{font-size:12px}}
   .mob .sched{padding:12px;display:flex;flex-direction:column;gap:8px}
   .mob .card-h{display:flex;justify-content:space-between;align-items:baseline}
   .mob .card-t{font-size:18px;font-weight:700;color:var(--h)}
@@ -184,6 +186,7 @@ a.logo{text-decoration:none}
   .mob .pname span{font-size:12px;color:var(--t3)}
   .mob .pdesc{font-size:12px;line-height:1.4;color:var(--t2)}
   .mob .prices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  @media (max-width:380px){.mob .prices{grid-template-columns:1fr 1fr}}
   .mob .price{padding:6px 8px}
   .mob .price div:last-child{font-size:14px}
   .mob .week{display:flex;flex-direction:column;gap:8px;margin-top:4px}
@@ -192,8 +195,9 @@ a.logo{text-decoration:none}
   .mob .week-h>span{font-size:11px;color:var(--t3)}
   .mob .topic{gap:10px;font-size:13px;border-radius:10px;padding:7px 10px}
   .mob .topic .g{width:20px;height:20px;font-size:10px}
-  .mob .topic>span:last-child,.mob .vector .vt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mob .vector{gap:8px;font-size:12px;font-weight:700;border-radius:10px;padding:8px 10px}
+  /* на телефоне ничего не обрезаем: длинная тема или вектор переносятся на вторую строку */
+  .mob .topic>span:last-child,.mob .vector .vt{white-space:normal;min-width:0;line-height:1.3}
+  .mob .vector{gap:8px;font-size:12px;font-weight:700;border-radius:10px;padding:8px 10px;white-space:normal}
   .mob .vector .vl{color:var(--p);flex:none}
   .mob .vector .va{color:var(--t)}
   .mob .join-t{font-size:13px;color:var(--t2);text-align:center;flex:none;margin-top:8px}
@@ -273,7 +277,7 @@ a.logo{text-decoration:none}
 <div class="mob">
   <div class="top">
     <a class="ico logo" href="https://psyteeth.github.io/fusionsite/" title="Перейти на сайт" aria-label="Перейти на сайт"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.2C4.8 4.2 3.5 6 3.5 8.3c0 2 1 3.1 1.5 5 .5 2 .6 6.5 2.2 6.5s1.6-3.6 3.1-3.6h3.4c1.5 0 1.5 3.6 3.1 3.6s1.7-4.5 2.2-6.5c.5-1.9 1.5-3 1.5-5C20.5 6 19.2 4.2 17 4.2c-1.6 0-2.5.9-5 .9s-3.4-.9-5-.9z"/></svg></a>
-    <p class="serif" style="margin:0"><b style="font-size:17px;white-space:nowrap;color:var(--h)">Психостоматология №1 · <span data-k="month">Ноябрь 2026</span></b></p>
+    <p class="serif" style="margin:0"><b style="font-size:17px;color:var(--h)"><span style="white-space:nowrap">Психостоматология №1 ·</span> <span data-k="month" style="white-space:nowrap">Ноябрь 2026</span></b></p>
   </div>
   <div class="tiles">
     <div class="tile c-p"><span class="n serif num" data-k="slots_total">192</span><span class="l"><span data-k="slots_word">созвона</span> по 15 минут за 30 дней</span></div>
@@ -395,7 +399,8 @@ a.logo{text-decoration:none}
     var v=t.vector;
     if(v&&v.from&&v.to){
       set('v_from','от «'+v.from+'»');set('v_to','к «'+v.to+'»');
-      set('v_from_s','«'+(v.from_short||v.from)+'»');set('v_to_s','«'+(v.to_short||v.to)+'»');
+      var nb=function(x){return String(x).replace(/-/g,'\u2011');}; // «по-своему» не рвётся на дефисе
+      set('v_from_s','«'+nb(v.from_short||v.from)+'»');set('v_to_s','«'+nb(v.to_short||v.to)+'»');
       set('v_from_ds','от «'+(v.from_short||v.from)+'»');set('v_to_ds','к «'+(v.to_short||v.to)+'»');
     }else{$$('[data-vector]').forEach(function(e){e.hidden=true;});}
     $$('[data-week]').forEach(function(e){e.hidden=false;});

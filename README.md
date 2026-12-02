@@ -16,7 +16,7 @@ https://psyteeth.github.io/schedule/ — один экран: цифры, рас
 ```bash
 python3 scripts/validate_topics.py new_topics.json --write
 ```
-Пишет `data/topics.json`, только если проверка прошла (схема, `text` ≤ 70, `short` ≤ 42, без внутренних слов и имён). На телефоне показываются первые 4 темы, у которых есть `short`.
+Пишет `data/topics.json`, только если проверка прошла (схема, `text` ≤ 70, `short` ≤ 42, `from_short` + `to_short` ≤ 50 — чтобы вектор влезал на телефоне в две строки, без внутренних слов и имён). На телефоне показываются первые 4 темы, у которых есть `short`.
 
 ## Цифры обновляются сами
 Раз в сутки (23:50 МСК) задача `.github/workflows/update-stats.yml` забирает агрегаты из Google Apps Script (`apps_script/stats.gs`), проверяет их (`scripts/fetch_stats.py`) и коммитит `data/stats.json`. Настройка и правила подсчёта: [apps_script/README.md](apps_script/README.md).

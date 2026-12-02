@@ -9,6 +9,7 @@
 При ошибке файл не пишется, код выхода 1.
 
 Правила (ТЗ-10, разделы 6–7): схема, `text` ≤ 70 символов, `short` ≤ 42,
+вектор на телефоне (`from_short` + `to_short`) ≤ 50,
 `g` ∈ {"ж", "м", null}, без внутренних слов и номеров зубов, без имён
 участников из `.names.local`.
 """
@@ -28,6 +29,9 @@ TARGET = ROOT / "data" / "topics.json"
 TEXT_MAX = 70
 SHORT_MAX = 42
 ITEMS_MAX = 6
+# вектор на телефоне: «from_short» → «to_short» (или полные, если коротких нет)
+# суммарно не длиннее, чтобы влезал в две строки на телефоне от 360 px (на 320 px — три)
+VECTOR_PHONE_MAX = 50
 # внутренние слова (раздел 7, п. 2); сравниваются по основе
 FORBIDDEN = ["уебищн", "листочк", "портал", "лимбик", "саморегуляц"]
 # номер зуба: две цифры 11–48 (FDI) рядом со словом «зуб», или «зуб(ы) 36»
@@ -79,6 +83,11 @@ def validate(data):
             for k in ("from_short", "to_short"):
                 if v.get(k) is not None:
                     check_phrase(v[k], f"vector.{k}", SHORT_MAX, errors)
+            fs, ts = v.get("from_short") or v.get("from"), v.get("to_short") or v.get("to")
+            if isinstance(fs, str) and isinstance(ts, str) and len(fs) + len(ts) > VECTOR_PHONE_MAX:
+                errors.append(
+                    f"vector: на телефоне «{fs}» → «{ts}» = {len(fs) + len(ts)} символов, "
+                    f"максимум {VECTOR_PHONE_MAX}: сократите from_short / to_short")
 
     items = data.get("items")
     if not isinstance(items, list) or not items:
