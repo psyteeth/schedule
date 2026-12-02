@@ -231,7 +231,7 @@ a.logo{text-decoration:none}
 </header>
 
 <section class="tiles">
-  <div class="tile c-p"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></svg></div><div class="n serif" data-k="slots_total">192</div><div class="cap"><div class="l">созвона по 15 минут</div></div></div>
+  <div class="tile c-p"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></svg></div><div class="n serif" data-k="slots_total">192</div><div class="cap"><div class="l"><span data-k="slots_word">созвона</span> по 15 минут</div><div class="s">за последние 30 дней</div></div></div>
   <div class="tile c-b"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17.5" cy="9" r="2.4"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg></div><div class="n serif" data-k="participants_active">15</div><div class="cap"><div class="l">активных участников</div></div></div>
   <div class="tile c-t"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.8"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 5.4a9.4 9.4 0 0 0 0 13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></svg></div><div class="n serif" data-k="streams_per_week">13</div><div class="cap"><div class="l">эфиров в неделю</div></div></div>
   <div class="tile c-o"><div class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4.2 3.4-7 7.5-7s7.5 2.8 7.5 7"/></svg></div><div class="n serif" data-k="trainers_count">4</div><div class="cap"><div class="l">тренера</div><div class="s" data-k="trainers">Антон, Таня, Яна, Гульназ</div></div></div>
@@ -276,7 +276,7 @@ a.logo{text-decoration:none}
     <p class="serif" style="margin:0"><b style="font-size:17px;white-space:nowrap;color:var(--h)">Психостоматология №1 · <span data-k="month">Ноябрь 2026</span></b></p>
   </div>
   <div class="tiles">
-    <div class="tile c-p"><span class="n serif num" data-k="slots_total">192</span><span class="l">созвона по 15 минут</span></div>
+    <div class="tile c-p"><span class="n serif num" data-k="slots_total">192</span><span class="l"><span data-k="slots_word">созвона</span> по 15 минут за 30 дней</span></div>
     <div class="tile c-b"><span class="n serif num" data-k="participants_active">15</span><span class="l">активных участников</span></div>
     <div class="tile c-t"><span class="n serif num" data-k="streams_per_week">13</span><span class="l">эфиров в неделю</span></div>
     <div class="tile c-o"><span class="n serif num" data-k="trainers_count">4</span><span class="l">тренера</span></div>
@@ -359,10 +359,13 @@ a.logo{text-decoration:none}
     });
   }
 
+  function plural(n,one,few,many){var a=n%100,b=n%10;return a>10&&a<20?many:b===1?one:b>1&&b<5?few:many;}
+
   function applyStats(s){
     if(!s||typeof s!=='object')return;
     if(s.updated){var d=parseDate(s.updated);if(!isNaN(d))set('month',MONTH[d.getMonth()]+' '+d.getFullYear());}
-    if(s.slots_total!=null)set('slots_total',s.slots_total);
+    var slots=s.slots_30d!=null?s.slots_30d:s.slots_total;
+    if(slots!=null){set('slots_total',slots);set('slots_word',plural(slots,'созвон','созвона','созвонов'));}
     if(s.participants_active!=null)set('participants_active',s.participants_active);
     if(s.streams_per_week!=null)set('streams_per_week',s.streams_per_week);
     if(Array.isArray(s.trainers)&&s.trainers.length){set('trainers_count',s.trainers.length);set('trainers',s.trainers.join(', '));}

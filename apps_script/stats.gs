@@ -16,6 +16,7 @@ var CONFIG = {
   // false: только студенты.
   INCLUDE_TRAINER_SR: true,
   SR_WINDOW_DAYS: 30,
+  SLOTS_WINDOW_DAYS: 30, // созвоны и участники на сайте: прошедшие за столько дней по сегодня
   // метка в колонке B листа эфиров → имя на сайте
   TRAINERS: { 'АНТОН': 'Антон', 'ТАНЯ': 'Таня', 'ЯНА': 'Яна', 'ГУЛЬНАЗ': 'Гульназ' },
   TRAINER_ORDER: ['Антон', 'Таня', 'Яна', 'Гульназ'],
@@ -49,6 +50,18 @@ function buildStats_(now) {
   var range = sheet.getDataRange();
   var e = efiryStats_(range.getValues(), range.getDisplayValues(), today);
 
+  // Созвоны и участники за последние 30 дней: листы всех месяцев, которые задевает окно.
+  var from = addDays_(today, -(CONFIG.SLOTS_WINDOW_DAYS - 1));
+  var occ = e.occ.slice();
+  monthsBetween_(from, today).forEach(function (ym) {
+    if (ym === today.slice(0, 7)) return; // текущий месяц уже прочитан
+    var sh = findMonthSheet_(efiry, ym);
+    if (!sh) return; // старого листа нет: считаем по тому, что есть
+    var rg = sh.getDataRange();
+    occ = occ.concat(efiryStats_(rg.getValues(), rg.getDisplayValues(), today).occ);
+  });
+  var w = windowStats_(occ, from, today);
+
   var sr = SpreadsheetApp.openById(CONFIG.SR_ID);
   var dayRows = sr.getSheetByName(CONFIG.SR_DAY_SHEET).getDataRange().getValues();
   var champSheet = sr.getSheetByName(CONFIG.SR_CHAMP_SHEET);
@@ -61,7 +74,9 @@ function buildStats_(now) {
     slots_total: e.slots_total,
     slots_past: e.slots_past,
     slots_upcoming: e.slots_upcoming,
-    participants_active: e.participants_active,
+    slots_30d: w.slots,
+    slots_window: from + '/' + today,
+    participants_active: w.participants,
     streams_per_week: e.streams_per_week,
     trainers: e.trainers,
     limbic_unload_30d: s,
@@ -69,15 +84,45 @@ function buildStats_(now) {
   };
 }
 
-/** Лист текущего месяца: «НОЯБРЬ 2026» (пробелы по краям не важны). */
-function monthSheet_(ss, today) {
-  var y = today.slice(0, 4), m = +today.slice(5, 7) - 1;
-  var want = MONTHS[m] + ' ' + y;
+/** Лист месяца «НОЯБРЬ 2026» по 'yyyy-MM' (пробелы по краям не важны) или null. */
+function findMonthSheet_(ss, ym) {
+  var want = MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4);
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
     if (sheets[i].getName().replace(/\s+/g, ' ').trim().toUpperCase() === want) return sheets[i];
   }
-  throw new Error('Не найден лист «' + want + '» в таблице эфиров');
+  return null;
+}
+
+/** Лист текущего месяца; без него считать нечего. */
+function monthSheet_(ss, today) {
+  var sh = findMonthSheet_(ss, today.slice(0, 7));
+  if (!sh) throw new Error('Не найден лист «' + MONTHS[+today.slice(5, 7) - 1] + ' ' + today.slice(0, 4) + '» в таблице эфиров');
+  return sh;
+}
+
+/** Месяцы 'yyyy-MM' от from до to включительно. */
+function monthsBetween_(from, to) {
+  var y = +from.slice(0, 4), m = +from.slice(5, 7), out = [];
+  var end = to.slice(0, 7);
+  for (var k = 0; k < 24; k++) {
+    var ym = y + '-' + ('0' + m).slice(-2);
+    out.push(ym);
+    if (ym >= end) break;
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
+/** Прошедшие созвоны и уникальные участники с from по today включительно. */
+function windowStats_(occ, from, today) {
+  var slots = 0, people = {};
+  occ.forEach(function (o) {
+    if (!o.date || o.date < from || o.date > today) return;
+    slots += o.people.length;
+    o.people.forEach(function (p) { if (p !== 'занято') people[p] = 1; });
+  });
+  return { slots: slots, participants: Object.keys(people).length };
 }
 
 // ---------- Эфиры ----------
@@ -132,11 +177,11 @@ function efiryStats_(values, display, today) {
   }
 
   // 2. Проведения эфира по неделям.
-  var lastDate = {}, slotsTotal = 0, slotsPast = 0, people = {};
+  var lastDate = {}, slotsTotal = 0, slotsPast = 0, people = {}, allOcc = [];
   streams.forEach(function (s) {
     s.occ = [];
     cols.forEach(function (c) {
-      var date = null, start = null, n = 0; // n — люди: каждый получает свои 15 минут, «Янина, Аня» = 2 созвона
+      var date = null, start = null, n = 0, who = []; // n — люди: каждый получает свои 15 минут, «Янина, Аня» = 2 созвона
       s.rows.forEach(function (r) {
         var d = ymdOf_(values[r][c], display[r][c]);
         if (d) date = d;
@@ -145,12 +190,14 @@ function efiryStats_(values, display, today) {
         if (start === null) start = mm;
         var ps = peopleOf_(display[r][c + 2]);
         n += ps.length;
+        who = who.concat(ps);
         ps.forEach(function (p) { if (p !== 'занято') people[p] = 1; });
       });
       var key = s.day + '|' + c;
       if (date) lastDate[key] = date; else date = lastDate[key] || null;
       if (n > 0) {
         s.occ.push({ date: date, start: start, n: n });
+        allOcc.push({ date: date, people: who }); // для окна 30 дней; наружу не уходит
         slotsTotal += n;
         if (date && date <= today) slotsPast += n;
       }
@@ -178,7 +225,8 @@ function efiryStats_(values, display, today) {
     participants_active: Object.keys(people).length,
     streams_per_week: heat.length,
     trainers: CONFIG.TRAINER_ORDER.filter(function (t) { return trainers[t]; }),
-    heat: heat
+    heat: heat,
+    occ: allOcc
   };
 }
 

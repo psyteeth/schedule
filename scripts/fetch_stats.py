@@ -54,6 +54,11 @@ def clean(raw):
     out["slots_upcoming"] = need_int(raw, "slots_upcoming", 0, out["slots_total"])
     if out["slots_past"] + out["slots_upcoming"] != out["slots_total"]:
         raise Bad("slots_past + slots_upcoming ≠ slots_total")
+    out["slots_30d"] = need_int(raw, "slots_30d", 0, 5000)
+    sw = raw.get("slots_window")
+    if not isinstance(sw, str) or not re.match(r"^\d{4}-\d{2}-\d{2}/\d{4}-\d{2}-\d{2}$", sw):
+        raise Bad(f"slots_window: {sw!r} (обновите скрипт в Google до версии с окном 30 дней)")
+    out["slots_window"] = sw
     out["participants_active"] = need_int(raw, "participants_active", 1, 500)
     out["streams_per_week"] = need_int(raw, "streams_per_week", 1, 100)
 
@@ -129,7 +134,7 @@ def main(argv=None):
 
     Path(args.out).write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     lu = stats["limbic_unload_30d"]
-    print(f"fetch_stats: ок, {stats['updated']}: {stats['slots_total']} слотов, "
+    print(f"fetch_stats: ок, {stats['updated']}: {stats['slots_30d']} созвонов за 30 дней, "
           f"{stats['participants_active']} участников, {stats['streams_per_week']} эфиров, "
           f"{lu['hours']} ч {lu['minutes']} мин")
     return 0
