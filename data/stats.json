@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "source": "apps_script",
   "slots_total": 295,
-  "slots_past": 152,
-  "slots_upcoming": 143,
+  "slots_past": 166,
+  "slots_upcoming": 129,
   "slots_30d": 254,
-  "slots_window": "2026-11-17/2026-12-16",
+  "slots_window": "2026-11-18/2026-12-17",
   "participants_active": 21,
   "streams_per_week": 16,
   "trainers": [
@@ -15,10 +15,10 @@
     "Гульназ"
   ],
   "limbic_unload_30d": {
-    "hours": 32,
-    "minutes": 39,
-    "sr_count": 145,
-    "window": "2026-11-17/2026-12-16",
+    "hours": 27,
+    "minutes": 37,
+    "sr_count": 129,
+    "window": "2026-11-18/2026-12-17",
     "includes_trainers": true
   },
   "heat": [
