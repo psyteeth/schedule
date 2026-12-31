@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "source": "apps_script",
-  "slots_total": 287,
-  "slots_past": 278,
-  "slots_upcoming": 9,
-  "slots_30d": 278,
-  "slots_window": "2026-12-01/2026-12-30",
+  "slots_total": 288,
+  "slots_past": 288,
+  "slots_upcoming": 0,
+  "slots_30d": 276,
+  "slots_window": "2026-12-02/2026-12-31",
   "participants_active": 23,
   "streams_per_week": 16,
   "trainers": [
@@ -16,9 +16,9 @@
   ],
   "limbic_unload_30d": {
     "hours": 16,
-    "minutes": 39,
+    "minutes": 36,
     "sr_count": 96,
-    "window": "2026-12-01/2026-12-30",
+    "window": "2026-12-02/2026-12-31",
     "includes_trainers": true
   },
   "heat": [
@@ -118,7 +118,7 @@
       "day": "СР",
       "row": "17:00",
       "trainer": "Гульназ",
-      "avg": 4
+      "avg": 4.2
     }
   ]
 }
